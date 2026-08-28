@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DesiFashion Hub - Product Only Store</title>
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            emailjs.init({
+                publicKey: "RZJt2U2XtJROE1CRD",
+            });
+        })();
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f8f9fa; color: #333; padding-bottom: 50px; }
+        header { background-color: #111; color: white; display: flex; align-items: center; justify-content: space-between; padding: 12px 25px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .logo { font-size: 20px; font-weight: bold; color: #ff4757; }
+        
+        .nav-links { display: flex; gap: 10px; align-items: center; }
+        .nav-btn { background: #ff4757; color: white; border: none; padding: 7px 14px; border-radius: 4px; font-size: 13px; font-weight: bold; cursor: pointer; }
+        .cancel-nav-btn { background: #e74c3c; color: white; border: none; padding: 7px 14px; border-radius: 4px; font-size: 13px; font-weight: bold; cursor: pointer; }
+        .user-welcome { font-size: 13px; font-weight: bold; color: #2ed573; margin-right: 5px; }
+
+        .hero { background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=1200&auto=format&fit=crop&q=80') no-repeat center center/cover; background-color: #2c3e50; height: 160px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; text-align: center; padding: 0 15px; }
+        .hero h1 { font-size: 22px; margin-bottom: 6px; }
+
+        .container { max-width: 1200px; margin: 25px auto; padding: 0 15px; }
+        
+        .filter-buttons { display: flex; gap: 10px; margin-bottom: 25px; overflow-x: auto; padding-bottom: 5px; }
+        .filter-btn { background: #fff; border: 1px solid #ddd; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 13px; color: #444; white-space: nowrap; transition: 0.2s; }
+        .filter-btn.active, .filter-btn:hover { background: #ff4757; color: white; border-color: #ff4757; }
+
+        h2 { margin-bottom: 20px; font-size: 19px; color: #222; border-left: 4px solid #ff4757; padding-left: 10px; }
+        
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+        .product-card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); text-align: center; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s; border: 1px solid #eee; position: relative; }
+        .product-card:hover { transform: translateY(-3px); }
+        .badge { position: absolute; top: 10px; left: 10px; background: #ff4757; color: white; font-size: 10px; font-weight: bold; padding: 3px 6px; border-radius: 3px; z-index: 10; }
+        .product-card img { width: 100%; height: 230px; object-fit: cover; border-radius: 6px; margin-bottom: 10px; background-color: #f1f1f1; }
+        .product-card h3 { font-size: 14px; margin-bottom: 4px; color: #222; }
+        .color-tag { font-size: 12px; font-weight: bold; margin-bottom: 6px; padding: 4px 8px; border-radius: 4px; display: inline-block; }
+        .price { font-size: 17px; color: #ff4757; font-weight: bold; margin-bottom: 10px; }
+        .buy-now-btn { background-color: #2ed573; color: white; border: none; width: 100%; padding: 9px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; }
+        .buy-now-btn:hover { background-color: #26af5f; }
+
+        /* Modals */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; width: 90%; max-width: 420px; padding: 25px; border-radius: 8px; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto; }
+        .close-btn { position: absolute; top: 12px; right: 15px; font-size: 22px; cursor: pointer; color: #888; font-weight: bold; }
+        .form-group { margin-bottom: 12px; text-align: left; }
+        .form-group label { display: block; font-size: 13px; margin-bottom: 4px; font-weight: bold; color: #555; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+        .submit-btn { background-color: #ff4757; color: white; border: none; padding: 11px; border-radius: 4px; font-weight: bold; cursor: pointer; width: 100%; font-size: 15px; margin-top: 10px; }
+        .cancel-submit-btn { background-color: #e74c3c; color: white; border: none; padding: 11px; border-radius: 4px; font-weight: bold; cursor: pointer; width: 100%; font-size: 15px; margin-top: 10px; }
+        .toggle-auth { text-align: center; margin-top: 12px; font-size: 13px; color: #007bff; cursor: pointer; text-decoration: underline; }
+        #selected-img-preview { width: 65px; height: 75px; object-fit: cover; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">DesiFashion.in</div>
+        <div class="nav-links">
+            <span id="userInfo" class="user-welcome"></span>
+            <button id="loginNavBtn" class="nav-btn" onclick="openAuthModal('login')">🔑 Login</button>
+            <button id="cancelNavBtn" class="cancel-nav-btn" onclick="openCancelModal()">🚫 Cancel Order</button>
+            <button id="logoutBtn" class="nav-btn" style="background:#555; display:none;" onclick="logoutUser()">Logout</button>
+        </div>
+    </header>
+
+    <div class="hero">
+        <h1>🔥 Pure Product Collection 🔥</h1>
+        <p>ऑर्डर करने के लिए पहले लॉगिन/अकाउंट बनाएँ!</p>
+    </div>
+
+    <div class="container">
+        <!-- Category Filter Buttons -->
+        <div class="filter-buttons">
+            <button class="filter-btn active" onclick="filterProducts('all')">🔥 All Products</button>
+            <button class="filter-btn" onclick="filterProducts('Shirt')">Shirts</button>
+            <button class="filter-btn" onclick="filterProducts('Jeans')">Jeans</button>
+            <button class="filter-btn" onclick="filterProducts('Cargo Jeans')">Cargo Jeans</button>
+            <button class="filter-btn" onclick="filterProducts('Lower')">Lowers / Trackpants</button>
+            <button class="filter-btn" onclick="filterProducts('Saree')">Sarees</button>
+            <button class="filter-btn" onclick="filterProducts('Kurti')">Kurtis</button>
+        </div>
+
+        <h2 id="sectionTitle">🔥 All Products Collection</h2>
+        <div class="product-grid" id="productGrid"></div>
+    </div>
+
+    <!-- Login / Register Modal -->
+    <div id="authModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('authModal')">&times;</span>
+            
+            <!-- Login Form -->
+            <div id="loginBox">
+                <h3 style="margin-bottom: 12px; color: #222;">Customer Login (लॉगिन करें)</h3>
+                <div class="form-group">
+                    <label>Mobile Number (मोबाइल नंबर):</label>
+                    <input type="tel" id="loginPhone" placeholder="10 अंकों का मोबाइल नंबर">
+                </div>
+                <div class="form-group">
+                    <label>Password (पासवर्ड):</label>
+                    <input type="password" id="loginPass" placeholder="अपना पासवर्ड लिखें">
+                </div>
+                <button class="submit-btn" onclick="handleLogin()">Login Now</button>
+                <div class="toggle-auth" onclick="switchAuth('signup')">नया एकाउंट बनाएँ (Create New Account)</div>
+            </div>
+
+            <!-- Signup Form -->
+            <div id="signupBox" style="display: none;">
+                <h3 style="margin-bottom: 12px; color: #222;">Create Account (साइनअप करें)</h3>
+                <div class="form-group">
+                    <label>Full Name (पूरा नाम):</label>
+                    <input type="text" id="regName" placeholder="अपना नाम लिखें">
+                </div>
+                <div class="form-group">
+                    <label>Mobile Number (मोबाइल नंबर):</label>
+                    <input type="tel" id="regPhone" placeholder="10 अंकों का मोबाइल नंबर">
+                </div>
+                <div class="form-group">
+                    <label>Create Password (नया पासवर्ड बनाएं):</label>
+                    <input type="password" id="regPass" placeholder="कम से कम 4 अक्षर/अंक">
+                </div>
+                <button class="submit-btn" style="background-color: #2ed573;" onclick="handleSignup()">Register Account</button>
+                <div class="toggle-auth" onclick="switchAuth('login')">पहले से एकाउंट है? लॉगिन करें (Login)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Modal Form -->
+    <div id="orderModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('orderModal')">&times;</span>
+            <h3 style="margin-bottom: 10px; color: #222;">Confirm Your Order</h3>
+            
+            <div style="display: flex; align-items: center; gap: 12px; background: #f1f2f6; padding: 10px; border-radius: 6px; margin-bottom: 15px;">
+                <img id="selected-img-preview" src="" alt="Product">
+                <div>
+                    <h4 id="modal-pname" style="font-size: 13px; margin-bottom: 3px;"></h4>
+                    <div id="modal-pcolor" style="font-size: 12px; color: #555; margin-bottom: 2px;"></div>
+                    <div id="modal-pprice" style="color: #ff4757; font-weight: bold; font-size: 14px;"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Select Size (साइज चुनें):</label>
+                <select id="custSize">
+                    <option value="Medium (M / 30-32)">Medium (M / 30-32)</option>
+                    <option value="Small (S / 28)">Small (S / 28)</option>
+                    <option value="Large (L / 34)">Large (L / 34)</option>
+                    <option value="XL (36)">XL (36)</option>
+                    <option value="XXL (38)">XXL (38)</option>
+                    <option value="Free Size (साड़ी के लिए)">Free Size (साड़ी)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Customer Name (नाम):</label>
+                <input type="text" id="custName" readonly style="background:#eee;">
+            </div>
+            <div class="form-group">
+                <label>Mobile Number (मोबाइल नंबर):</label>
+                <input type="tel" id="custPhone" readonly style="background:#eee;">
+            </div>
+            <div class="form-group">
+                <label>Complete Delivery Address (पूरा पता):</label>
+                <textarea id="custAddress" rows="2" placeholder="घर का नंबर, गाँव/शहर, जिला, पिनकोड..."></textarea>
+            </div>
+            <button class="submit-btn" id="confirmBtn" onclick="submitOrder()">Place Order Now (COD)</button>
+        </div>
+    </div>
+
+    <!-- Cancel Order Modal -->
+    <div id="cancelModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('cancelModal')">&times;</span>
+            <h3 style="margin-bottom: 10px; color: #e74c3c;">Cancel Order (ऑर्डर रद्द करें)</h3>
+            <p style="font-size: 12px; color: #666; margin-bottom: 15px;">नोट: ऑर्डर केवल **24 घंटे** के भीतर ही कैंसिल किया जा सकता है।</p>
+
+            <div class="form-group">
+                <label>Logged Mobile Number:</label>
+                <input type="tel" id="cancelPhone" readonly style="background:#eee;">
+            </div>
+            <div class="form-group">
+                <label>Reason for Cancellation (कैंसिलेशन का कारण):</label>
+                <textarea id="cancelReason" rows="2" placeholder="ऑर्डर क्यों कैंसिल करना चाहते हैं..."></textarea>
+            </div>
+            <button class="cancel-submit-btn" id="cancelSubmitBtn" onclick="submitCancellation()">Confirm Cancellation</button>
+        </div>
+    </div>
+
+    <script>
+        // STRICTLY Product-Only Images (No Human Models)
+        const itemTemplates = [
+            { cat: "Shirt", name: "Men's Classic Cotton Shirt", price: "₹499", color: "Red", hex: "#e74c3c", img: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500&auto=format&fit=crop&q=80" },
+            { cat: "Shirt", name: "Men's Denim Blue Casual Shirt", price: "₹599", color: "Navy Blue", hex: "#1e3799", img: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=500&auto=format&fit=crop&q=80" },
+            { cat: "Shirt", name: "Men's Pure White Formal Shirt", price: "₹499", color: "White", hex: "#ffffff", img: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=500&auto=format&fit=crop&q=80" },
+            { cat: "Shirt", name: "Men's Black Cotton Shirt", price: "₹549", color: "Black", hex: "#2c3e50", img: "https://images.unsplash.com/photo-1603252109303-2751441dd157?w=500&auto=format&fit=crop&q=80" },
+            { cat: "Jeans", name: "Men's Slim Fit Blue Denim Jeans", price: "₹799", color: "Blue Denim", hex: "#2980b9", img: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=500&auto=format&fit=crop&q=80" },
+            { cat: "Jeans", name: "Men's Stretchable Black Jeans", price: "₹849", color: "Jet Black", hex: "#111111", img: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=500&auto=format&fit=crop&q=80" },
+            { cat: "Cargo Jeans", name: "Men's 6-Pocket Tactical Cargo Jeans", price: "₹999", color: "Olive Green", hex: "#556b2f", img: "https://images.unsplash.com/photo-1517445312882-bc9910d016b7?w=500&auto=format&fit=crop&q=80" },
+            { cat: "Lower", name: "Men's Cotton Sports Trackpant / Lower", price: "₹399", color: "Dark Grey", hex: "#7f8c8d", img: "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?w=500&auto=format&fit=crop&q=80" },
+            { cat: "Saree", name: "Royal Banarasi Silk Saree", price: "₹1,299", color: "Red & Gold", hex: "#b71540", img: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=500&auto=format&fit=crop&q=80" },
+            { cat: "Saree", name: "Designer Floral Printed Saree", price: "₹899", color: "Yellow", hex: "#f6b93b", img: "https://images.unsplash.com/photo-1610030470275-356c24f60579?w=500&auto=format&fit=crop&q=80" },
+            { cat: "Kurti", name: "Women's Printed Cotton Kurti Fabric", price: "₹449", color: "Green", hex: "#079992", img: "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?w=500&auto=format&fit=crop&q=80" }
+        ];
+
+        const products = [];
+        let idCounter = 1;
+
+        while (products.length < 100) {
+            const template = itemTemplates[(idCounter - 1) % itemTemplates.length];
+            products.push({
+                id: idCounter,
+                category: template.cat,
+                name: `${template.name} - Vol.${Math.ceil(idCounter / 10)}`,
+                colorName: template.color,
+                colorHex: template.hex,
+                price: template.price,
+                image: template.img,
+                badge: (idCounter % 3 === 0) ? "🔥 Trending" : "⭐ Best Quality"
+            });
+            idCounter++;
+        }
+
+        let selectedProduct = null;
+        let currentUser = null;
+
+        // Check active session on load
+        window.onload = function() {
+            const savedUser = localStorage.getItem("activeUser");
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateUIForLoggedInUser();
+            }
+            loadProducts('all');
+        };
+
+        function updateUIForLoggedInUser() {
+            document.getElementById("loginNavBtn").style.display = "none";
+            document.getElementById("logoutBtn").style.display = "inline-block";
+            document.getElementById("userInfo").textContent = "👋 " + currentUser.name;
+        }
+
+        function logoutUser() {
+            localStorage.removeItem("activeUser");
+            currentUser = null;
+            document.getElementById("loginNavBtn").style.display = "inline-block";
+            document.getElementById("logoutBtn").style.display = "none";
+            document.getElementById("userInfo").textContent = "";
+            alert("आप सफलतापूर्वक लॉगआउट हो गए हैं!");
+        }
+
+        function openAuthModal(type) {
+            switchAuth(type);
+            document.getElementById("authModal").style.display = "flex";
+        }
+
+        function switchAuth(type) {
+            if (type === 'login') {
+                document.getElementById("loginBox").style.display = "block";
+                document.getElementById("signupBox").style.display = "none";
+            } else {
+                document.getElementById("loginBox").style.display = "none";
+                document.getElementById("signupBox").style.display = "block";
+            }
+        }
+
+        function handleSignup() {
+            const name = document.getElementById("regName").value.trim();
+            const phone = document.getElementById("regPhone").value.trim();
+            const pass = document.getElementById("regPass").value.trim();
+
+            if (!name || !phone || !pass) {
+                alert("कृपया सभी जानकारी भरें!");
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem("storeUsers") || "{}");
+            if (users[phone]) {
+                alert("इस मोबाइल नंबर से पहले से एकाउंट मौजूद है। कृपया लॉगिन करें!");
+                switchAuth('login');
+                return;
+            }
+
+            users[phone] = { name: name, phone: phone, pass: pass };
+            localStorage.setItem("storeUsers", JSON.stringify(users));
+            
+            currentUser = users[phone];
+            localStorage.setItem("activeUser", JSON.stringify(currentUser));
+            updateUIForLoggedInUser();
+            closeModal('authModal');
+            alert("अकाउंट सफलतापूर्वक बन गया! आपका स्वागत है " + name);
+        }
+
+        function handleLogin() {
+            const phone = document.getElementById("loginPhone").value.trim();
+            const pass = document.getElementById("loginPass").value.trim();
+
+            const users = JSON.parse(localStorage.getItem("storeUsers") || "{}");
+            if (!users[phone] || users[phone].pass !== pass) {
+                alert("गलत मोबाइल नंबर या पासवर्ड!");
+                return;
+            }
+
+            currentUser = users[phone];
+            localStorage.setItem("activeUser", JSON.stringify(currentUser));
+            updateUIForLoggedInUser();
+            closeModal('authModal');
+            alert("सफलतापूर्वक लॉगिन हो गए! स्वागत है " + currentUser.name);
+        }
+
+        function loadProducts(filter = 'all') {
+            const grid = document.getElementById("productGrid");
+            const titleElem = document.getElementById("sectionTitle");
+            grid.innerHTML = "";
+            
+            titleElem.textContent = (filter === 'all') ? "🔥 All Products Collection (100+)" : `Showing Collection for: ${filter}`;
+            const filtered = (filter === 'all') ? products : products.filter(p => p.category === filter);
+
+            filtered.forEach(p => {
+                const textColor = (p.colorName === "White" || p.colorName === "Yellow") ? "#000" : "#fff";
+                grid.innerHTML += `
+                    <div class="product-card">
+                        <div class="badge">${p.badge}</div>
+                        <img src="${p.image}" alt="${p.name}" loading="lazy">
+                        <h3>${p.name}</h3>
+                        <div>
+                            <span class="color-tag" style="background-color: ${p.colorHex}; color: ${textColor}; border: 1px solid #ccc;">
+                                🎨 Color: ${p.colorName}
+                            </span>
+                        </div>
+                        <div class="price">${p.price}</div>
+                        <button class="buy-now-btn" onclick="openOrderModal(${p.id})">Order Now</button>
+                    </div>
+                `;
+            });
+        }
+
+        function filterProducts(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            loadProducts(category);
+        }
+
+        function openOrderModal(id) {
+            if (!currentUser) {
+                alert("ऑर्डर करने के लिए पहले लॉगिन/साइनअप करें!");
+                openAuthModal('login');
+                return;
+            }
+            selectedProduct = products.find(p => p.id === id);
+            document.getElementById("modal-pname").textContent = selectedProduct.name;
+            document.getElementById("modal-pcolor").textContent = "Color: " + selectedProduct.colorName;
+            document.getElementById("modal-pprice").textContent = selectedProduct.price;
+            document.getElementById("selected-img-preview").src = selectedProduct.image;
+            
+            // Auto-fill logged user info
+            document.getElementById("custName").value = currentUser.name;
+            document.getElementById("custPhone").value = currentUser.phone;
+            
+            document.getElementById("orderModal").style.display = "flex";
+        }
+
+        function openCancelModal() {
+            if (!currentUser) {
+                alert("ऑर्डर कैंसिल करने के लिए पहले लॉगिन करें!");
+                openAuthModal('login');
+                return;
+            }
+            document.getElementById("cancelPhone").value = currentUser.phone;
+            document.getElementById("cancelModal").style.display = "flex";
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = "none";
+        }
+
+        function submitOrder() {
+            const size = document.getElementById("custSize").value;
+            const address = document.getElementById("custAddress").value.trim();
+
+            if(!address) {
+                alert("कृपया अपना पूरा डिलीवरी का पता भरें!");
+                return;
+            }
+
+            const btn = document.getElementById("confirmBtn");
+            btn.textContent = "Sending Order...";
+
+            // Save order timestamp for 24hr tracking
+            const orderTime = new Date().getTime();
+            localStorage.setItem("lastOrderTime_" + currentUser.phone, orderTime);
+
+            const templateParams = {
+                product: `${selectedProduct.name} | Color: ${selectedProduct.colorName} | Size: ${size} | Price: ${selectedProduct.price}`,
+                name: currentUser.name,
+                phone: currentUser.phone,
+                address: `[Size Selected: ${size}] - ${address}`
+            };
+
+            emailjs.send("service_zy3fx0k", "__ejs-test-mail-service__", templateParams)
+                .then(function() {
+                    alert("बधाई हो " + currentUser.name + "! आपका ऑर्डर (Size: " + size + ") सफलतापूर्वक सबमिट हो गया है। आप इसे 24 घंटे के भीतर कैंसिल कर सकते हैं।");
+                    btn.textContent = "Place Order Now (COD)";
+                    closeModal('orderModal');
+                    document.getElementById("custAddress").value = "";
+                }, function(error) {
+                    alert("ऑर्डर भेजने में कुछ दिक्कत आई। कृपया दोबारा कोशिश करें।");
+                    btn.textContent = "Place Order Now (COD)";
+                });
+        }
+
+        function submitCancellation() {
+            const reason = document.getElementById("cancelReason").value.trim();
+            const savedTime = localStorage.getItem("lastOrderTime_" + currentUser.phone);
+            const currentTime = new Date().getTime();
+
+            if (!savedTime) {
+                alert("इस एकाउंट से हाल ही में कोई ऑर्डर नहीं पाया गया!");
+                return;
+            }
+
+            // Check 24 Hours Limit
+            const hoursPassed = (currentTime - parseInt(savedTime)) / (1000 * 60 * 60);
+            if (hoursPassed > 24) {
+                alert("क्षमा करें! ऑर्डर किए हुए 24 घंटे से अधिक समय हो चुका है। अब यह ऑर्डर कैंसिल नहीं हो सकता।");
+                return;
+            }
+
+            const btn = document.getElementById("cancelSubmitBtn");
+            btn.textContent = "Processing Cancellation...";
+
+            const cancelParams = {
+                product: "CANCEL ORDER REQUEST",
+                name: currentUser.name,
+                phone: currentUser.phone,
+                address: `[ORDER CANCELLATION REQUEST WITHIN 24 HOURS] - Reason: ${reason || 'Not Specified'}`
+            };
+
+            emailjs.send("service_zy3fx0k", "__ejs-test-mail-service__", cancelParams)
+                .then(function() {
+                    alert("आपका ऑर्डर कैंसिल करने का अनुरोध (Request) सफलतापूर्वक भेज दिया गया है।");
+                    btn.textContent = "Confirm Cancellation";
+                    closeModal('cancelModal');
+                    document.getElementById("cancelReason").value = "";
+                }, function(error) {
+                    alert("कैंसिलेशन रिक्वेस्ट भेजने में समस्या आई।");
+                    btn.textContent = "Confirm Cancellation";
+                });
+        }
+
+        loadProducts('all');
+    </script>
+</body>
+</html>
