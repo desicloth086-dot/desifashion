@@ -444,7 +444,7 @@
                 address: `[ORDER CANCELLATION REQUEST WITHIN 24 HOURS] - Reason: ${reason || 'Not Specified'}`
             };
 
-            emailjs.send("service_zy3fx0k", "__ejs-test-mail-service__", cancelParams)
+            emailjs.send("service_jxvg579", "template_ze3syjb", cancelParams)
                 .then(function() {
                     alert("आपका ऑर्डर कैंसिल करने का अनुरोध (Request) सफलतापूर्वक भेज दिया गया है।");
                     btn.textContent = "Confirm Cancellation";
