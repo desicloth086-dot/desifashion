@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DesiFashion Hub - Product Only Store</title>
-    <!-- EmailJS SDK -->
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script type="text/javascript">
         (function() {
@@ -29,10 +28,6 @@
 
         .container { max-width: 1200px; margin: 25px auto; padding: 0 15px; }
         
-        .filter-buttons { display: flex; gap: 10px; margin-bottom: 25px; overflow-x: auto; padding-bottom: 5px; }
-        .filter-btn { background: #fff; border: 1px solid #ddd; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 13px; color: #444; white-space: nowrap; transition: 0.2s; }
-        .filter-btn.active, .filter-btn:hover { background: #ff4757; color: white; border-color: #ff4757; }
-
         h2 { margin-bottom: 20px; font-size: 19px; color: #222; border-left: 4px solid #ff4757; padding-left: 10px; }
         
         .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
@@ -77,27 +72,14 @@
     </div>
 
     <div class="container">
-        <!-- Category Filter Buttons -->
-        <div class="filter-buttons">
-            <button class="filter-btn active" onclick="filterProducts('all', event)">🔥 All Products</button>
-            <button class="filter-btn" onclick="filterProducts('Shirt', event)">Shirts</button>
-            <button class="filter-btn" onclick="filterProducts('Jeans', event)">Jeans</button>
-            <button class="filter-btn" onclick="filterProducts('Cargo Jeans', event)">Cargo Jeans</button>
-            <button class="filter-btn" onclick="filterProducts('Lower', event)">Lowers / Trackpants</button>
-            <button class="filter-btn" onclick="filterProducts('Saree', event)">Sarees</button>
-            <button class="filter-btn" onclick="filterProducts('Kurti', event)">Kurtis</button>
-        </div>
-
         <h2 id="sectionTitle">🔥 All Products Collection</h2>
         <div class="product-grid" id="productGrid"></div>
     </div>
 
-    <!-- Login / Register Modal -->
     <div id="authModal" class="modal-overlay">
         <div class="modal-content">
             <span class="close-btn" onclick="closeModal('authModal')">&times;</span>
             
-            <!-- Login Form -->
             <div id="loginBox">
                 <h3 style="margin-bottom: 12px; color: #222;">Customer Login (लॉगिन करें)</h3>
                 <div class="form-group">
@@ -112,7 +94,6 @@
                 <div class="toggle-auth" onclick="switchAuth('signup')">नया एकाउंट बनाएँ (Create New Account)</div>
             </div>
 
-            <!-- Signup Form -->
             <div id="signupBox" style="display: none;">
                 <h3 style="margin-bottom: 12px; color: #222;">Create Account (साइनअप करें)</h3>
                 <div class="form-group">
@@ -133,7 +114,6 @@
         </div>
     </div>
 
-    <!-- Order Modal Form -->
     <div id="orderModal" class="modal-overlay">
         <div class="modal-content">
             <span class="close-btn" onclick="closeModal('orderModal')">&times;</span>
@@ -156,7 +136,7 @@
                     <option value="Large (L / 34)">Large (L / 34)</option>
                     <option value="XL (36)">XL (36)</option>
                     <option value="XXL (38)">XXL (38)</option>
-                    <option value="Free Size (साड़ी के लिए)">Free Size (साड़ी)</option>
+                    <option value="Free Size">Free Size</option>
                 </select>
             </div>
 
@@ -176,7 +156,6 @@
         </div>
     </div>
 
-    <!-- Cancel Order Modal -->
     <div id="cancelModal" class="modal-overlay">
         <div class="modal-content">
             <span class="close-btn" onclick="closeModal('cancelModal')">&times;</span>
@@ -191,8 +170,7 @@
             <div class="form-group">
                 <label>Select Product to Cancel (कैंसल करने के लिए प्रोडक्ट चुनें):</label>
                 <select id="cancelProductSelect">
-                    <!-- Dynamic Options Added by JS -->
-                </select>
+                    </select>
             </div>
 
             <div class="form-group">
@@ -205,25 +183,14 @@
 
     <script>
         const itemTemplates = [
-    { cat: "T-Shirt", name: "Agile Classy Boys Tshirts (Anime)", price: "₹124", color: "White", hex: "#ffffff", img: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=500&auto=format&fit=crop&q=80", badge: "⭐ 3.8 Star" },
-    { cat: "T-Shirt", name: "Cute Trendy Boys Tshirts (Hero)", price: "₹284", color: "Black & White", hex: "#111111", img: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=500&auto=format&fit=crop&q=80", badge: "🔥 5% off" },
-    { cat: "T-Shirt", name: "Cutiepie Classy Boys Tshirts (Crown)", price: "₹204", color: "Yellow & Purple", hex: "#f1c40f", img: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=500&auto=format&fit=crop&q=80", badge: "⭐ 3.9 Star" },
-    { cat: "T-Shirt", name: "Cute Funky Boys Tshirts (Crown P)", price: "₹177", color: "White", hex: "#ffffff", img: "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=500&auto=format&fit=crop&q=80", badge: "⭐ 4.0 Star" },
-    { cat: "T-Shirt", name: "Cute Classy Boys Tshirts (Ganpati)", price: "₹139", color: "White", hex: "#ffffff", img: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=500&auto=format&fit=crop&q=80", badge: "⭐ Best Quality" },
-    { cat: "T-Shirt", name: "Tinkle Fancy Boys Tshirts (Sports)", price: "₹211", color: "Blue & Red", hex: "#0066cc", img: "https://images.unsplash.com/photo-1503342394128-c104d54dba01?w=500&auto=format&fit=crop&q=80", badge: "🔥 Trending" },
-    { cat: "T-Shirt", name: "Tinkle Stylish Boys Tshirts (Grey)", price: "₹186", color: "Grey", hex: "#95a5a6", img: "https://images.unsplash.com/photo-1529374255404-311a2a4f1fd9?w=500&auto=format&fit=crop&q=80", badge: "⭐ 4+ More" },
-    { cat: "T-Shirt", name: "Cutiepie Comfy Boys Tshirts (Pink/Green)", price: "₹327", color: "Pink & Light Green", hex: "#ff9ff3", img: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=500&auto=format&fit=crop&q=80", badge: "🔥 2% off" }
-            { cat: "Shirt", name: "Men's Classic Cotton Shirt", price: "₹499", color: "Red", hex: "#e74c3c", img: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500&auto=format&fit=crop&q=80" },
-            { cat: "Shirt", name: "Men's Denim Blue Casual Shirt", price: "₹599", color: "Navy Blue", hex: "#1e3799", img: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=500&auto=format&fit=crop&q=80" },
-            { cat: "Shirt", name: "Men's Pure White Formal Shirt", price: "₹499", color: "White", hex: "#ffffff", img: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=500&auto=format&fit=crop&q=80" },
-            { cat: "Shirt", name: "Men's Black Cotton Shirt", price: "₹549", color: "Black", hex: "#2c3e50", img: "https://images.unsplash.com/photo-1603252109303-2751441dd157?w=500&auto=format&fit=crop&q=80" },
-            { cat: "Jeans", name: "Men's Slim Fit Blue Denim Jeans", price: "₹799", color: "Blue Denim", hex: "#2980b9", img: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=500&auto=format&fit=crop&q=80" },
-            { cat: "Jeans", name: "Men's Stretchable Black Jeans", price: "₹849", color: "Jet Black", hex: "#111111", img: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=500&auto=format&fit=crop&q=80" },
-            { cat: "Cargo Jeans", name: "Men's 6-Pocket Tactical Cargo Jeans", price: "₹999", color: "Olive Green", hex: "#556b2f", img: "https://images.unsplash.com/photo-1517445312882-bc9910d016b7?w=500&auto=format&fit=crop&q=80" },
-            { cat: "Lower", name: "Men's Cotton Sports Trackpant / Lower", price: "₹399", color: "Dark Grey", hex: "#7f8c8d", img: "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?w=500&auto=format&fit=crop&q=80" },
-            { cat: "Saree", name: "Royal Banarasi Silk Saree", price: "₹1,299", color: "Red & Gold", hex: "#b71540", img: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=500&auto=format&fit=crop&q=80" },
-            { cat: "Saree", name: "Designer Floral Printed Saree", price: "₹899", color: "Yellow", hex: "#f6b93b", img: "https://images.unsplash.com/photo-1610030470275-356c24f60579?w=500&auto=format&fit=crop&q=80" },
-            { cat: "Kurti", name: "Women's Printed Cotton Kurti Fabric", price: "₹449", color: "Green", hex: "#079992", img: "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?w=500&auto=format&fit=crop&q=80" }
+            { cat: "T-Shirt", name: "Agile Classy Boys Tshirts (Anime)", price: "₹124", color: "White", hex: "#ffffff", img: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=500&auto=format&fit=crop&q=80", badge: "⭐ 3.8 Star" },
+            { cat: "T-Shirt", name: "Cute Trendy Boys Tshirts (Hero)", price: "₹284", color: "Black & White", hex: "#111111", img: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=500&auto=format&fit=crop&q=80", badge: "🔥 5% off" },
+            { cat: "T-Shirt", name: "Cutiepie Classy Boys Tshirts (Crown)", price: "₹204", color: "Yellow & Purple", hex: "#f1c40f", img: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=500&auto=format&fit=crop&q=80", badge: "⭐ 3.9 Star" },
+            { cat: "T-Shirt", name: "Cute Funky Boys Tshirts (Crown P)", price: "₹177", color: "White", hex: "#ffffff", img: "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=500&auto=format&fit=crop&q=80", badge: "⭐ 4.0 Star" },
+            { cat: "T-Shirt", name: "Cute Classy Boys Tshirts (Ganpati)", price: "₹139", color: "White", hex: "#ffffff", img: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=500&auto=format&fit=crop&q=80", badge: "⭐ Best Quality" },
+            { cat: "T-Shirt", name: "Tinkle Fancy Boys Tshirts (Sports)", price: "₹211", color: "Blue & Red", hex: "#0066cc", img: "https://images.unsplash.com/photo-1503342394128-c104d54dba01?w=500&auto=format&fit=crop&q=80", badge: "🔥 Trending" },
+            { cat: "T-Shirt", name: "Tinkle Stylish Boys Tshirts (Grey)", price: "₹186", color: "Grey", hex: "#95a5a6", img: "https://images.unsplash.com/photo-1529374255404-311a2a4f1fd9?w=500&auto=format&fit=crop&q=80", badge: "⭐ 4+ More" },
+            { cat: "T-Shirt", name: "Cutiepie Comfy Boys Tshirts (Pink/Green)", price: "₹327", color: "Pink & Light Green", hex: "#ff9ff3", img: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=500&auto=format&fit=crop&q=80", badge: "🔥 2% off" }
         ];
 
         const products = [];
@@ -239,7 +206,7 @@
                 colorHex: template.hex,
                 price: template.price,
                 image: template.img,
-                badge: (idCounter % 3 === 0) ? "🔥 Trending" : "⭐ Best Quality"
+                badge: template.badge || "⭐ Best Quality"
             });
             idCounter++;
         }
@@ -253,7 +220,7 @@
                 currentUser = JSON.parse(savedUser);
                 updateUIForLoggedInUser();
             }
-            loadProducts('all');
+            loadProducts();
         };
 
         function updateUIForLoggedInUser() {
@@ -330,15 +297,11 @@
             alert("सफलतापूर्वक लॉगिन हो गए! स्वागत है " + currentUser.name);
         }
 
-        function loadProducts(filter = 'all') {
+        function loadProducts() {
             const grid = document.getElementById("productGrid");
-            const titleElem = document.getElementById("sectionTitle");
             grid.innerHTML = "";
             
-            titleElem.textContent = (filter === 'all') ? "🔥 All Products Collection (100+)" : `Showing Collection for: ${filter}`;
-            const filtered = (filter === 'all') ? products : products.filter(p => p.category === filter);
-
-            filtered.forEach(p => {
+            products.forEach(p => {
                 const textColor = (p.colorName === "White" || p.colorName === "Yellow") ? "#000" : "#fff";
                 grid.innerHTML += `
                     <div class="product-card">
@@ -355,12 +318,6 @@
                     </div>
                 `;
             });
-        }
-
-        function filterProducts(category, e) {
-            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-            if(e) e.target.classList.add('active');
-            loadProducts(category);
         }
 
         function openOrderModal(id) {
@@ -393,7 +350,6 @@
             const orders = JSON.parse(localStorage.getItem(userOrdersKey) || "[]");
             const currentTime = new Date().getTime();
             
-            // केवल 24 घंटे के भीतर के ऑर्डर्स ही कैंसिलेशन के लिए मान्य होंगे
             const validOrders = orders.filter(o => (currentTime - o.time) / (1000 * 60 * 60) <= 24);
 
             const selectElem = document.getElementById("cancelProductSelect");
@@ -431,7 +387,6 @@
 
             const orderTime = new Date().getTime();
             
-            // ऑर्डर की जानकारी लोकल स्टोरेज में सेव करना
             const userOrdersKey = "userOrders_" + currentUser.phone;
             const orders = JSON.parse(localStorage.getItem(userOrdersKey) || "[]");
             orders.push({
@@ -452,7 +407,7 @@
 
             emailjs.send("service_jxvg579", "template_pa1j19p", templateParams)
                 .then(function() {
-                    alert("बधाई हो " + currentUser.name + "! आपका ऑर्डर (Size: " + size + ") सफलतापूर्वक सबमिट हो गया है। आप इसे 24 घंटे के भीतर कैंसिल कर सकते हैं।");
+                    alert("बधाई हो " + currentUser.name + "! आपका ऑर्डर (Size: " + size + ") सफलतापूर्वक सबमिट हो गया है।");
                     btn.textContent = "Place Order Now (COD)";
                     closeModal('orderModal');
                     document.getElementById("custAddress").value = "";
@@ -490,7 +445,6 @@
 
             emailjs.send("service_jxvg579", "template_pa1j19p", cancelParams)
                 .then(function() {
-                    // सफलतापूर्वक कैंसिल होने पर लिस्ट से हटाना
                     const updatedOrders = orders.filter(o => o.time !== orderToCancel.time);
                     localStorage.setItem(userOrdersKey, JSON.stringify(updatedOrders));
 
@@ -503,8 +457,6 @@
                     btn.textContent = "Confirm Cancellation";
                 });
         }
-
-        loadProducts('all');
     </script>
 </body>
 </html>
