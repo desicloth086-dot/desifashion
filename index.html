@@ -79,13 +79,13 @@
     <div class="container">
         <!-- Category Filter Buttons -->
         <div class="filter-buttons">
-            <button class="filter-btn active" onclick="filterProducts('all')">🔥 All Products</button>
-            <button class="filter-btn" onclick="filterProducts('Shirt')">Shirts</button>
-            <button class="filter-btn" onclick="filterProducts('Jeans')">Jeans</button>
-            <button class="filter-btn" onclick="filterProducts('Cargo Jeans')">Cargo Jeans</button>
-            <button class="filter-btn" onclick="filterProducts('Lower')">Lowers / Trackpants</button>
-            <button class="filter-btn" onclick="filterProducts('Saree')">Sarees</button>
-            <button class="filter-btn" onclick="filterProducts('Kurti')">Kurtis</button>
+            <button class="filter-btn active" onclick="filterProducts('all', event)">🔥 All Products</button>
+            <button class="filter-btn" onclick="filterProducts('Shirt', event)">Shirts</button>
+            <button class="filter-btn" onclick="filterProducts('Jeans', event)">Jeans</button>
+            <button class="filter-btn" onclick="filterProducts('Cargo Jeans', event)">Cargo Jeans</button>
+            <button class="filter-btn" onclick="filterProducts('Lower', event)">Lowers / Trackpants</button>
+            <button class="filter-btn" onclick="filterProducts('Saree', event)">Sarees</button>
+            <button class="filter-btn" onclick="filterProducts('Kurti', event)">Kurtis</button>
         </div>
 
         <h2 id="sectionTitle">🔥 All Products Collection</h2>
@@ -187,6 +187,14 @@
                 <label>Logged Mobile Number:</label>
                 <input type="tel" id="cancelPhone" readonly style="background:#eee;">
             </div>
+            
+            <div class="form-group">
+                <label>Select Product to Cancel (कैंसल करने के लिए प्रोडक्ट चुनें):</label>
+                <select id="cancelProductSelect">
+                    <!-- Dynamic Options Added by JS -->
+                </select>
+            </div>
+
             <div class="form-group">
                 <label>Reason for Cancellation (कैंसिलेशन का कारण):</label>
                 <textarea id="cancelReason" rows="2" placeholder="ऑर्डर क्यों कैंसिल करना चाहते हैं..."></textarea>
@@ -196,7 +204,6 @@
     </div>
 
     <script>
-        // STRICTLY Product-Only Images (No Human Models)
         const itemTemplates = [
             { cat: "Shirt", name: "Men's Classic Cotton Shirt", price: "₹499", color: "Red", hex: "#e74c3c", img: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500&auto=format&fit=crop&q=80" },
             { cat: "Shirt", name: "Men's Denim Blue Casual Shirt", price: "₹599", color: "Navy Blue", hex: "#1e3799", img: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=500&auto=format&fit=crop&q=80" },
@@ -232,7 +239,6 @@
         let selectedProduct = null;
         let currentUser = null;
 
-        // Check active session on load
         window.onload = function() {
             const savedUser = localStorage.getItem("activeUser");
             if (savedUser) {
@@ -343,9 +349,9 @@
             });
         }
 
-        function filterProducts(category) {
+        function filterProducts(category, e) {
             document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
+            if(e) e.target.classList.add('active');
             loadProducts(category);
         }
 
@@ -361,7 +367,6 @@
             document.getElementById("modal-pprice").textContent = selectedProduct.price;
             document.getElementById("selected-img-preview").src = selectedProduct.image;
             
-            // Auto-fill logged user info
             document.getElementById("custName").value = currentUser.name;
             document.getElementById("custPhone").value = currentUser.phone;
             
@@ -375,6 +380,28 @@
                 return;
             }
             document.getElementById("cancelPhone").value = currentUser.phone;
+
+            const userOrdersKey = "userOrders_" + currentUser.phone;
+            const orders = JSON.parse(localStorage.getItem(userOrdersKey) || "[]");
+            const currentTime = new Date().getTime();
+            
+            // केवल 24 घंटे के भीतर के ऑर्डर्स ही कैंसिलेशन के लिए मान्य होंगे
+            const validOrders = orders.filter(o => (currentTime - o.time) / (1000 * 60 * 60) <= 24);
+
+            const selectElem = document.getElementById("cancelProductSelect");
+            selectElem.innerHTML = "";
+
+            if (validOrders.length === 0) {
+                selectElem.innerHTML = "<option value=''>कोई सक्रीय या रद्द करने योग्य ऑर्डर नहीं मिला</option>";
+                document.getElementById("cancelSubmitBtn").disabled = true;
+            } else {
+                document.getElementById("cancelSubmitBtn").disabled = false;
+                validOrders.forEach((o, index) => {
+                    const dateStr = new Date(o.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    selectElem.innerHTML += `<option value="${index}">📦 ${o.productName} (${o.size}) - ${o.price} [Order Time: ${dateStr}]</option>`;
+                });
+            }
+
             document.getElementById("cancelModal").style.display = "flex";
         }
 
@@ -394,9 +421,19 @@
             const btn = document.getElementById("confirmBtn");
             btn.textContent = "Sending Order...";
 
-            // Save order timestamp for 24hr tracking
             const orderTime = new Date().getTime();
-            localStorage.setItem("lastOrderTime_" + currentUser.phone, orderTime);
+            
+            // ऑर्डर की जानकारी लोकल स्टोरेज में सेव करना
+            const userOrdersKey = "userOrders_" + currentUser.phone;
+            const orders = JSON.parse(localStorage.getItem(userOrdersKey) || "[]");
+            orders.push({
+                productName: selectedProduct.name,
+                color: selectedProduct.colorName,
+                size: size,
+                price: selectedProduct.price,
+                time: orderTime
+            });
+            localStorage.setItem(userOrdersKey, JSON.stringify(orders));
 
             const templateParams = {
                 product: `${selectedProduct.name} | Color: ${selectedProduct.colorName} | Size: ${size} | Price: ${selectedProduct.price}`,
@@ -418,35 +455,38 @@
         }
 
         function submitCancellation() {
+            const selectElem = document.getElementById("cancelProductSelect");
+            const selectedIndex = selectElem.value;
             const reason = document.getElementById("cancelReason").value.trim();
-            const savedTime = localStorage.getItem("lastOrderTime_" + currentUser.phone);
+            
+            const userOrdersKey = "userOrders_" + currentUser.phone;
+            const orders = JSON.parse(localStorage.getItem(userOrdersKey) || "[]");
             const currentTime = new Date().getTime();
+            const validOrders = orders.filter(o => (currentTime - o.time) / (1000 * 60 * 60) <= 24);
 
-            if (!savedTime) {
-                alert("इस एकाउंट से हाल ही में कोई ऑर्डर नहीं पाया गया!");
+            if (selectedIndex === "" || !validOrders[selectedIndex]) {
+                alert("कृपया कैंसिल करने के लिए एक मान्य ऑर्डर चुनें!");
                 return;
             }
 
-            // Check 24 Hours Limit
-            const hoursPassed = (currentTime - parseInt(savedTime)) / (1000 * 60 * 60);
-            if (hoursPassed > 24) {
-                alert("क्षमा करें! ऑर्डर किए हुए 24 घंटे से अधिक समय हो चुका है। अब यह ऑर्डर कैंसिल नहीं हो सकता।");
-                return;
-            }
-
+            const orderToCancel = validOrders[selectedIndex];
             const btn = document.getElementById("cancelSubmitBtn");
             btn.textContent = "Processing Cancellation...";
 
             const cancelParams = {
-                product: "CANCEL ORDER REQUEST",
+                product: `🚫 CANCEL ORDER REQUEST: ${orderToCancel.productName} (Size: ${orderToCancel.size}, Price: ${orderToCancel.price})`,
                 name: currentUser.name,
                 phone: currentUser.phone,
-                address: `[ORDER CANCELLATION REQUEST WITHIN 24 HOURS] - Reason: ${reason || 'Not Specified'}`
+                address: `[CANCELLATION REASON]: ${reason || 'कारण नहीं बताया गया'}`
             };
 
-            emailjs.send("service_jxvg579", "template_ze3syjb", cancelParams)
+            emailjs.send("service_jxvg579", "template_pa1j19p", cancelParams)
                 .then(function() {
-                    alert("आपका ऑर्डर कैंसिल करने का अनुरोध (Request) सफलतापूर्वक भेज दिया गया है।");
+                    // सफलतापूर्वक कैंसिल होने पर लिस्ट से हटाना
+                    const updatedOrders = orders.filter(o => o.time !== orderToCancel.time);
+                    localStorage.setItem(userOrdersKey, JSON.stringify(updatedOrders));
+
+                    alert("आपका ऑर्डर (" + orderToCancel.productName + ") कैंसिल करने का अनुरोध सफलतापूर्वक भेज दिया गया है!");
                     btn.textContent = "Confirm Cancellation";
                     closeModal('cancelModal');
                     document.getElementById("cancelReason").value = "";
